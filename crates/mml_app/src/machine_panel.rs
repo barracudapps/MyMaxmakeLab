@@ -193,8 +193,15 @@ impl DeviceState {
         self.controller.is_some()
     }
 
+    /// A job streamed by the app, or a file the machine runs from its
+    /// SD card (`SD:` in the status): jogs, zeroing and the other
+    /// commands wait for its end either way.
     pub fn job_running(&self) -> bool {
         self.job.is_some()
+            || self
+                .status
+                .as_ref()
+                .is_some_and(|status| status.sd.is_some())
     }
 
     pub fn state(&self) -> MachineState {

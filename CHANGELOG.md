@@ -15,6 +15,9 @@ yet: GRBL is tested against simulated controllers.
   thickness. Two complete stars per project.
 
 ### Fixed
+- While the machine runs a file from its SD card (or holds one ready),
+  jogging, zeroing and the other commands stay locked as during a
+  streamed job, and Stop stops it.
 - Single-line engraving fonts (Hershey) write accented letters without
   their accent ("Noël" as "Noel") instead of a question mark.
 
