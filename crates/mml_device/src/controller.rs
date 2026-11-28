@@ -26,6 +26,9 @@ pub const WAIT_IDLE: &str = "%wait-idle";
 /// extensions that may not answer `ok` like G-code does, so they are
 /// sent alone and their answer, if any, is awaited only this long.
 const BRACKET_ANSWER: Duration = Duration::from_millis(1000);
+/// Pause after a bracketed command before the next line: switching the
+/// HiMill between spindle and laser is not instant.
+const BRACKET_SETTLE: Duration = Duration::from_millis(500);
 
 /// How lines are paced to the controller.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
@@ -313,6 +316,8 @@ struct Worker {
     /// Bracketed firmware command sent alone, waiting for its optional
     /// answer: when it went out and who sent it.
     bracket: Option<(Instant, Origin, String)>,
+    /// No line goes out before this (after a bracketed command).
+    settle_until: Option<Instant>,
     protocol: Protocol,
     /// The welcome line was seen (or replaced by a first status).
     greeted: bool,
@@ -341,6 +346,7 @@ impl Worker {
             homing_since: None,
             waiting_since: None,
             bracket: None,
+            settle_until: None,
             protocol: Protocol::Grbl,
             greeted: false,
         }
@@ -438,6 +444,7 @@ impl Worker {
     fn clear_buffers(&mut self) {
         self.waiting_since = None;
         self.bracket = None;
+        self.settle_until = None;
         self.queue.clear();
         self.in_flight.clear();
         self.buffered = 0;
@@ -534,6 +541,12 @@ impl Worker {
             }
         }
         while let Some((line, _)) = self.queue.front() {
+            if let Some(until) = self.settle_until {
+                if Instant::now() < until {
+                    break;
+                }
+                self.settle_until = None;
+            }
             if let Some((since, _, _)) = &self.bracket {
                 if since.elapsed() < BRACKET_ANSWER {
                     break;
@@ -601,6 +614,7 @@ impl Worker {
 
     /// A bracketed command is done, answered (`ok`, `error:..`) or not.
     fn bracket_done(&mut self, origin: Origin, sent: String, answer: Option<&str>) {
+        self.settle_until = Some(Instant::now() + BRACKET_SETTLE);
         if let Some(code) = answer.and_then(|answer| answer.strip_prefix("error:")) {
             let code = code.trim().parse().unwrap_or(0);
             self.emit(Event::Error {

@@ -7,6 +7,15 @@ yet: GRBL is tested against simulated controllers.
 
 ## [Unreleased]
 
+### Fixed
+- **HiMill over Wi-Fi: lines are sent one at a time.** Its ESP3D Wi-Fi
+  bridge cut up lines sent in a burst and the machine refused them
+  (`error:1`), stopping jobs after a few lines. A machine found behind
+  ESP3D, or the HiMill profile chosen while on Wi-Fi, now uses
+  line-by-line sending ("Smoothieware / Carvera" in the connection).
+- After switching the HiMill between spindle and laser, the next line
+  waits half a second.
+
 ## [0.1.28] - 2026-11-28
 
 ### Fixed

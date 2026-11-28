@@ -1515,6 +1515,10 @@ impl MyApp {
             self.device.protocol = mml_device::Protocol::SendAndWait;
             self.device.tcp_port = 2222;
         }
+        if preset.switches_laser_mode() && self.device.use_tcp {
+            // Its ESP3D Wi-Fi bridge cuts up lines sent in a burst.
+            self.device.protocol = mml_device::Protocol::SendAndWait;
+        }
         self.machine = preset;
         self.travel_applied = None;
         self.revision += 1;

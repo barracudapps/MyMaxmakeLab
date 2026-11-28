@@ -60,6 +60,21 @@ pub struct Found {
     pub details: String,
 }
 
+impl Found {
+    /// How to stream to it. Behind an ESP3D Wi-Fi bridge (the HiMill)
+    /// each line waits for its answer: lines sent in a burst reached
+    /// the HiMill cut up, and it refused them with `error:1`.
+    pub fn protocol(&self) -> Protocol {
+        let bridged = matches!(self.link, Link::Network { .. })
+            && self.details.to_lowercase().contains("esp3d");
+        if bridged {
+            Protocol::SendAndWait
+        } else {
+            self.firmware.protocol()
+        }
+    }
+}
+
 /// Recognises the firmware from what it answered.
 pub fn classify(reply: &str) -> Option<Firmware> {
     let lower = reply.to_lowercase();
@@ -308,6 +323,27 @@ pub fn detect_in_background(usb: bool) -> Receiver<Vec<Found>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_esp3d_bridge_streams_line_by_line() {
+        let himill = Found {
+            link: Link::Network {
+                host: "192.168.0.28".into(),
+                port: 23,
+            },
+            firmware: Firmware::GrblHal,
+            details: ";Welcome to ESP3D VHMD1-1.0.1_based_on_3.0.0.b1.".into(),
+        };
+        assert_eq!(himill.protocol(), Protocol::SendAndWait);
+        let usb = Found {
+            link: Link::Serial {
+                port: "/dev/cu.usbmodem1".into(),
+                baud: 115_200,
+            },
+            ..himill
+        };
+        assert_eq!(usb.protocol(), Protocol::Grbl);
+    }
     use std::net::TcpListener;
 
     #[test]

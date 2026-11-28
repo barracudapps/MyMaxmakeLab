@@ -849,6 +849,7 @@ fn discovery(device: &mut DeviceState, ui: &mut egui::Ui) {
         None => {}
     }
     if let Some(item) = picked {
+        device.protocol = item.protocol();
         match item.link {
             Link::Serial { port, baud } => {
                 device.use_tcp = false;
@@ -861,7 +862,6 @@ fn discovery(device: &mut DeviceState, ui: &mut egui::Ui) {
                 device.tcp_port = port;
             }
         }
-        device.protocol = item.firmware.protocol();
         device.discovered = None;
     }
 }
