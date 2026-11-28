@@ -115,6 +115,16 @@ de la tête, quelles que soient les coordonnées de la machine, sans
 toucher aux zéros, et revient à son point de départ à la fin. Un tel
 travail ne peut pas être repris au milieu après un arrêt.
 
+## Gravure régulière
+
+Si la tête s'arrête souvent (envoi ligne par ligne en Wi-Fi, ordinateur
+lent), le laser reste allumé pendant chaque micro-arrêt quand le
+contrôleur n'est pas en mode laser (`$32=0`) : la gravure fonce et la
+découpe traverse plus profond. Sur la HiMill en Wi-Fi, l'envoi par la
+carte SD (essai, voir [Machines](08-machines.md#himill-en-wi-fi--ligne-par-ligne-ou-carte-sd))
+évite ces arrêts ; sinon, baissez un peu la puissance et mettez toujours
+une planche martyre sous une découpe traversante.
+
 ---
 
 <sub>[← Conception](03-conception.md) · [Sommaire](README.md) · [Fraisage CNC →](05-fraisage.md)</sub>

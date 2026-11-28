@@ -7,6 +7,11 @@ yet: GRBL is tested against simulated controllers.
 
 ## [Unreleased]
 
+### Changed
+- The manual covers the HiMill on Wi-Fi (line-by-line sending, SD card
+  trial, laser mode switch), the new Christmas projects, and the HiMill
+  errors in troubleshooting.
+
 ## [0.1.31] - 2026-11-28
 
 ### Added

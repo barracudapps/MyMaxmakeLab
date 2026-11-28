@@ -32,7 +32,8 @@ dossier synchronisé).
 - Rectangle, ellipse, polygone, **main levée** (souris, stylet, tablette).
 - **Texte** avec 39 polices libres intégrées et 7 polices à trait unique
   (Hershey) pour le stylo, la fraise en V et le marquage rapide ; vos
-  polices personnelles sont ajoutées depuis les préférences.
+  polices personnelles sont ajoutées depuis les préférences. Les polices
+  à trait unique n'ont pas d'accents : « Noël » y est écrit « Noel ».
 
 ![Spécimen des polices](../images/fonts.png)
 

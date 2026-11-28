@@ -427,10 +427,11 @@ body): `git log` is the technical changelog. See
 - [x] Scan offset for fast bidirectional fills, probe cycles that find the centre of a hole or a block
 - [x] Resume an interrupted job, kerf compensation, combined shapes
 - [x] Import from Fusion, LightBurn and MaxmakeLAB libraries; nesting on a sheet; puzzle inside any shape
-- [x] Sample projects with step-by-step guides: CNC, laser and CNC + laser tests, puzzles and games (3D dragon, triceratops, galleon, bear, wolf, rhinoceros, tortoise, rocket, airplane and fir tree, slotted globe, a T. rex skeleton, a book nook, bookends, a code box, a sea automaton, a trebuchet, a Ferris wheel, a windmill and a castle), layered decorations (moose, bear, owl, whale, penguin, city, space, Halloween, bauble, mandala), optical illusions, a sundial, esoteric objects (sacred geometry, runes, relief medallions, talking board), a pendulum clock
+- [x] Sample projects with step-by-step guides: CNC, laser and CNC + laser tests, puzzles and games (3D dragon, triceratops, galleon, bear, wolf, rhinoceros, tortoise, rocket, airplane and fir tree, slotted globe, a T. rex skeleton, a book nook, bookends, a code box, a sea automaton, a trebuchet, a Ferris wheel, a windmill and a castle), layered decorations (moose, bear, owl, whale, penguin, city, space, Halloween, bauble, four mini baubles, mandala), Christmas gift tags and a slot-together 3D star, optical illusions, a sundial, esoteric objects (sacred geometry, runes, relief medallions, talking board), a pendulum clock
 - [x] Keyboard jog with precision levels, spindle next to the jog pad, homing diagnosis, durations learned from past jobs
 - [x] Maxmake HiMill D1S profile, bed taken from the controller travel
-- [ ] File transfer to the machine memory (HiMill SD card)
+- [x] HiMill laser on Wi-Fi: `[LASER_MODE]` switch, line-by-line sending through its ESP3D bridge, lit framing (first real laser job done on 2026-11-28)
+- [ ] File transfer to the machine memory (HiMill SD card): FTP upload in trial, start not yet verified on the machine
 - [ ] Simultaneous 5-axis with tool orientation: needs the kinematics of a 5-axis machine
 
 ## 🇫🇷 En bref

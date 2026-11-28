@@ -10,7 +10,11 @@
 - **Wi-Fi** : adresse et port (telnet 23 pour GRBL Wi-Fi, ESP3D, FluidNC et
   la HiMill ; 2222 pour la Carvera).
 - **Protocole** : *GRBL* (comptage de caractères, le plus rapide) ou
-  *Smoothieware / Carvera* (chaque ligne attend son acquittement).
+  *Smoothieware / Carvera* (chaque ligne attend son acquittement). Ce
+  second mode convient aussi aux relais Wi-Fi qui supportent mal les
+  lignes envoyées en rafale, comme celui de la HiMill (ESP3D) : il est
+  choisi tout seul pour une machine détectée derrière ESP3D, ou pour le
+  profil HiMill en Wi-Fi.
 
 ## Détecter les machines
 
@@ -71,6 +75,29 @@ l'application envoie `[LASER_MODE:1]` avant un cadrage allumé ou un
 calque laser, et `[LASER_MODE:0]` avant un calque de fraisage ou quand
 vous faites tourner la broche à la main. Après un changement de tête,
 la bascule attend que vous ayez repris et que la machine soit arrêtée.
+
+### HiMill en Wi-Fi : ligne par ligne ou carte SD
+
+Le Wi-Fi de la HiMill passe par un relais ESP3D. Les lignes envoyées en
+rafale y arrivaient coupées et la machine les refusait (`error:1`) : en
+Wi-Fi, l'application envoie donc chaque ligne après la réponse de la
+précédente. C'est sûr, mais plus lent : la tête marque un petit arrêt à
+chaque ligne, et une gravure d'image peut durer deux fois l'estimation.
+Comme la HiMill garde `$32=0`, le laser ne baisse pas pendant ces arrêts
+et brûle plus profond : réduisez un peu la puissance des découpes.
+
+**Par la carte SD de la machine (essai)** : cette case, dans le panneau
+Travail, envoie le travail sur la carte SD de la HiMill par le Wi-Fi
+(FTP, comme MaxmakeLAB), puis prévient la machine qu'il est prêt
+(`[SD_FILE_READY:mml.nc]`). La machine lit alors le fichier elle-même,
+à vitesse régulière. L'avancement s'affiche dans le cadre de la machine
+(« Carte SD : … »), avec **Annuler le fichier** ; pendant ce temps les
+déplacements manuels restent verrouillés et **Arrêter** fonctionne. Un
+travail avec changement de tête ne peut pas partir de la carte SD.
+
+> Cette fonction n'a pas encore été vérifiée sur la machine : selon le
+> firmware, la HiMill peut démarrer aussitôt ou attendre un appui sur son
+> bouton. Faites le premier essai à très faible puissance.
 
 ## Déplacer la tête
 

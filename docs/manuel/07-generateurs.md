@@ -98,9 +98,12 @@ l'assemblage.
 | Hublot sur l'espace | laser | étoiles, planète à anneau, fusée et sa traînée, boulons gravés sur le cadre |
 | Citrouille d'Halloween | laser | lune et chauves-souris, arbres morts, maison hantée et tombes |
 | Boule de Noël à couches | laser | cinq couches rondes, étoiles, collines et sapins, cerf bondissant |
+| Mini boules de Noël | laser | quatre boules de 3,4 cm (35 % de la boule à couches), quatre couches chacune : sapin étoilé, bonhomme de neige, chalet sous la lune, cerf ; cadre fin, formes simples pour tenir à cette taille |
 | Mandala à couches | laser | six disques festonnés, la même fleur élargie de 2 mm à chaque couche, en gradins |
 | Sous-verres | laser | quatre motifs gravés (viking, celte, japonais, art déco) |
 | Décorations de Noël | laser | étoiles, boules gravées, flocons |
+| Étiquettes cadeaux de Noël | laser | six étiquettes de 66 × 34 mm : vœux gravés dans la langue du projet, « Pour : » et une ligne pour le prénom, étoile ou petit sapin |
+| Étoile 3D emboîtée | laser | deux étoiles à six branches de 9 cm emboîtées à angle droit, anneau pour la suspendre ; fentes à l'épaisseur du contreplaqué |
 | Plaque de porte | CNC | mot sculpté à la fraise en V, filet, contour |
 | Vide-poche à rose des vents | CNC + laser | poche et contour à la fraise, rose des vents gravée au fond de la poche (mise au point 6 mm plus bas) |
 | Toupies à illusions | CNC + laser | disque de Benham, spirale et anneaux gravés au laser, axes et disques à la fraise |

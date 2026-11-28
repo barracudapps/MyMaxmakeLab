@@ -7,7 +7,7 @@
 - Vérifiez le câble, puis **Détecter les machines** : la vitesse et le
   protocole sont trouvés tout seuls.
 - Une Carvera ou une machine Smoothieware demande le protocole
-  *Smoothieware / Carvera*.
+  *Smoothieware / Carvera*, de même que la HiMill en Wi-Fi.
 - En Wi-Fi, l'ordinateur et la machine doivent être sur le même réseau ; un
   pare-feu peut bloquer la recherche (port UDP 3333 pour la Carvera).
 
@@ -40,6 +40,25 @@ Après un échec, un encadré sous les boutons de la machine dit quoi faire :
   automatique, ou décochez l'option dans les préférences.
 - **Trop long** : un axe force ou une courroie patine ; vérifiez avant de
   relancer.
+
+## HiMill : erreurs et laser éteint
+
+- **La broche tourne doucement au lieu du laser** : la machine est en
+  mode fraisage. L'application envoie `[LASER_MODE:1]` avant un cadrage
+  allumé ou un travail laser ; à la main, tapez-le dans la Console (mode
+  avancé). `[LASER_MODE:0]` revient à la broche.
+- **Le cadrage tourne sans lumière** : le laser reste éteint pendant les
+  déplacements manuels (`$J`) ; au-dessus de 0 % de *Puissance du
+  cadrage*, le contour est tracé en mouvements de travail (`G1`). Vers
+  1 à 3 % il se voit sans marquer.
+- **`error:1` sur des lignes d'un travail en Wi-Fi** : les lignes
+  arrivent coupées par le relais ESP3D. Choisissez le protocole
+  *Smoothieware / Carvera* (ligne par ligne), ou l'envoi par la carte SD.
+- **`error:9` au cadrage** : la machine refuse un déplacement envoyé
+  pendant un autre ; l'application attend maintenant l'arrêt de la tête
+  entre chaque côté. Après l'erreur, faites le homing (ALARM:3).
+- **État « Inconnu (…) »** : le mot entre parenthèses est celui que la
+  machine envoie ; signalez-le s'il n'est pas reconnu.
 
 ## Le démarrage est bloqué
 
