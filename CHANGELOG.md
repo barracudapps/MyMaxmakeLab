@@ -7,6 +7,8 @@ yet: GRBL is tested against simulated controllers.
 
 ## [Unreleased]
 
+## [0.1.32] - 2026-11-28
+
 ### Changed
 - The manual covers the HiMill on Wi-Fi (line-by-line sending, SD card
   trial, laser mode switch), the new Christmas projects, and the HiMill
@@ -442,7 +444,8 @@ yet: GRBL is tested against simulated controllers.
 First release: design, preparation and machine control for GRBL lasers
 and milling machines.
 
-[Unreleased]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.31...HEAD
+[Unreleased]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.32...HEAD
+[0.1.32]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.31...v0.1.32
 [0.1.31]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.30...v0.1.31
 [0.1.30]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.29...v0.1.30
 [0.1.29]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.28...v0.1.29
