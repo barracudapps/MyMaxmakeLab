@@ -7,6 +7,8 @@ yet: GRBL is tested against simulated controllers.
 
 ## [Unreleased]
 
+## [0.1.30] - 2026-11-28
+
 ### Added
 - **Four mini Christmas baubles** (3.4 cm, 35 % of the layered bauble,
   four sheets of 3 mm): starry fir, snowman, cottage under the moon,
@@ -419,7 +421,8 @@ yet: GRBL is tested against simulated controllers.
 First release: design, preparation and machine control for GRBL lasers
 and milling machines.
 
-[Unreleased]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.29...HEAD
+[Unreleased]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.30...HEAD
+[0.1.30]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.29...v0.1.30
 [0.1.29]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.28...v0.1.29
 [0.1.28]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.27...v0.1.28
 [0.1.27]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.26...v0.1.27
