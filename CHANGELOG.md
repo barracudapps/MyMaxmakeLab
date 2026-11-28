@@ -7,6 +7,18 @@ yet: GRBL is tested against simulated controllers.
 
 ## [Unreleased]
 
+### Added
+- **Four mini Christmas baubles** (3.4 cm, 35 % of the layered bauble,
+  four sheets of 3 mm): starry fir, snowman, cottage under the moon,
+  and leaping deer. Thin frame and simple shapes so they hold at that
+  size; resizable like the other layered decorations.
+- **HiMill on Wi-Fi: start a job from the machine's SD card (trial).**
+  The job is uploaded over FTP like MaxmakeLAB does, then the machine
+  is told it is ready (`[SD_FILE_READY:…]`) and reads it at an even
+  pace, with no wait between lines. Its progress shows in the machine
+  card, with a button to cancel the file. Not yet checked on the
+  machine.
+
 ## [0.1.29] - 2026-11-28
 
 ### Fixed

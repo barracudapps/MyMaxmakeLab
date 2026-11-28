@@ -145,25 +145,53 @@ pub const FRAME: f64 = 8.0;
 /// front. Pin holes go through all frames; numbers are engraved where
 /// the next sheet hides them.
 pub fn stack(outline: Vec<Path>, scene: Vec<Vec<Path>>, names: Vec<String>) -> Stack {
-    let inner = offset_paths(&outline, -FRAME);
-    let frame = difference(vec![outline.clone(), inner.clone()]);
+    stack_framed(outline, scene, names, FRAME, true)
+}
+
+/// `stack` with a frame of `frame` mm, and the two pin holes or not
+/// (small pieces have no room for them in their frame).
+pub fn stack_framed(
+    outline: Vec<Path>,
+    scene: Vec<Vec<Path>>,
+    names: Vec<String>,
+    frame: f64,
+    pins: bool,
+) -> Stack {
+    let inner = offset_paths(&outline, -frame);
+    let ring = difference(vec![outline.clone(), inner.clone()]);
     // Scene elements reach under the frame to hold on to it.
-    let reach = offset_paths(&outline, -FRAME / 2.0);
+    let reach = offset_paths(&outline, -frame / 2.0);
     let mut areas = vec![outline.clone()];
     for element in scene {
         let held = combine(&[element, reach.clone()], Boolean::Intersection).unwrap_or_default();
-        areas.push(union(vec![frame.clone(), held]));
+        areas.push(union(vec![ring.clone(), held]));
     }
-    areas.push(frame.clone());
-    assemble(&outline, areas, names)
+    areas.push(ring.clone());
+    assemble_with(&outline, areas, names, frame, pins)
 }
 
 /// Sheets from their areas, back to front: one piece each, pin holes
 /// through the frame, a number where the next sheet hides it.
 pub fn assemble(outline: &[Path], areas: Vec<Vec<Path>>, names: Vec<String>) -> Stack {
+    assemble_with(outline, areas, names, FRAME, true)
+}
+
+fn assemble_with(
+    outline: &[Path],
+    areas: Vec<Vec<Path>>,
+    names: Vec<String>,
+    frame: f64,
+    pins: bool,
+) -> Stack {
     assert_eq!(areas.len(), names.len(), "one name per sheet");
-    let pins = pin_holes(outline);
-    let label_at = label_point(outline);
+    let pins = if pins {
+        pin_holes(outline, frame)
+    } else {
+        Vec::new()
+    };
+    let label_at = label_point(outline, frame);
+    // The number fits in the frame.
+    let label_size = (frame * 0.44).min(3.5);
     let count = areas.len();
     let sheets = areas
         .into_iter()
@@ -175,7 +203,7 @@ pub fn assemble(outline: &[Path], areas: Vec<Vec<Path>>, names: Vec<String>) -> 
                 .extend(pins.iter().map(|pin| circle(*pin, crate::fit::real(1.0))));
             // The front sheet shows its face: no number on it.
             if index + 1 < count {
-                part.engrave = stroke_text(&(index + 1).to_string(), 3.5, label_at);
+                part.engrave = stroke_text(&(index + 1).to_string(), label_size, label_at);
             }
             part
         })
@@ -208,8 +236,8 @@ fn connected(area: Vec<Path>) -> Vec<Path> {
 }
 
 /// The middle line of the frame.
-fn frame_middle(outline: &[Path]) -> Path {
-    offset_paths(outline, -FRAME / 2.0)
+fn frame_middle(outline: &[Path], frame: f64) -> Path {
+    offset_paths(outline, -frame / 2.0)
         .into_iter()
         .max_by(|a, b| a.signed_area().abs().total_cmp(&b.signed_area().abs()))
         .expect("the outline is wider than its frame")
@@ -217,8 +245,8 @@ fn frame_middle(outline: &[Path]) -> Path {
 
 /// Two pin holes in the middle of the frame, high on the left and on
 /// the right: dowels of 2 mm line the sheets up, a cord can hang it.
-fn pin_holes(outline: &[Path]) -> Vec<Point> {
-    let middle = frame_middle(outline);
+fn pin_holes(outline: &[Path], frame: f64) -> Vec<Point> {
+    let middle = frame_middle(outline, frame);
     let bounds = middle.bounds();
     let centre = (bounds.min.x + bounds.max.x) / 2.0;
     let highest = |left: bool| {
@@ -237,8 +265,8 @@ fn pin_holes(outline: &[Path]) -> Vec<Point> {
 }
 
 /// Where a sheet number goes: the lowest point of the frame middle.
-fn label_point(outline: &[Path]) -> Point {
-    frame_middle(outline)
+fn label_point(outline: &[Path], frame: f64) -> Point {
+    frame_middle(outline, frame)
         .points
         .iter()
         .copied()

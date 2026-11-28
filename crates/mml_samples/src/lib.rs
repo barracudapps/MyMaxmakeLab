@@ -13,6 +13,7 @@ pub mod fit;
 mod layered;
 mod layered2;
 mod mechanisms;
+mod minibaubles;
 mod mixed;
 mod models3d;
 mod puzzles;
@@ -524,6 +525,42 @@ pub fn catalog() -> &'static [Sample] {
             resizable: true,
             difficulty: 1,
             build: layered::christmas_bauble,
+        },
+        Sample {
+            id: "mini_bauble_fir",
+            category: Category::Decoration,
+            machine: Laser,
+            hybrid: false,
+            resizable: true,
+            difficulty: 1,
+            build: minibaubles::mini_bauble_fir,
+        },
+        Sample {
+            id: "mini_bauble_snowman",
+            category: Category::Decoration,
+            machine: Laser,
+            hybrid: false,
+            resizable: true,
+            difficulty: 1,
+            build: minibaubles::mini_bauble_snowman,
+        },
+        Sample {
+            id: "mini_bauble_cottage",
+            category: Category::Decoration,
+            machine: Laser,
+            hybrid: false,
+            resizable: true,
+            difficulty: 1,
+            build: minibaubles::mini_bauble_cottage,
+        },
+        Sample {
+            id: "mini_bauble_deer",
+            category: Category::Decoration,
+            machine: Laser,
+            hybrid: false,
+            resizable: true,
+            difficulty: 1,
+            build: minibaubles::mini_bauble_deer,
         },
         Sample {
             id: "ocean_whale",
