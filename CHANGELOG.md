@@ -7,6 +7,8 @@ yet: GRBL is tested against simulated controllers.
 
 ## [Unreleased]
 
+## [0.1.29] - 2026-11-28
+
 ### Fixed
 - **HiMill over Wi-Fi: lines are sent one at a time.** Its ESP3D Wi-Fi
   bridge cut up lines sent in a burst and the machine refused them
@@ -405,7 +407,8 @@ yet: GRBL is tested against simulated controllers.
 First release: design, preparation and machine control for GRBL lasers
 and milling machines.
 
-[Unreleased]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.28...HEAD
+[Unreleased]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.29...HEAD
+[0.1.29]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.28...v0.1.29
 [0.1.28]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.27...v0.1.28
 [0.1.27]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.26...v0.1.27
 [0.1.26]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.25...v0.1.26
