@@ -892,6 +892,14 @@ fn machine_state(app: &mut MyApp, ui: &mut egui::Ui) {
                     .strong()
                     .size(20.0),
             );
+            if let Some(sd) = device.status.as_ref().and_then(|status| status.sd.clone()) {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(trf("sd.status", &[&sd])).strong());
+                    if ui.button(tr("sd.cancel")).clicked() {
+                        device.line("[SD_FILE_CANCEL]");
+                    }
+                });
+            }
             if state == MachineState::Alarm {
                 if let Some(code) = device.status.as_ref().and_then(|status| status.halt) {
                     ui.label(carvera_halt(code));
@@ -1848,13 +1856,23 @@ fn job_card(app: &mut MyApp, ui: &mut egui::Ui) {
         };
         ui.label(RichText::new(tr(key)).color(color).small());
     }
+    if crate::workflow::sd_available(app) {
+        ui.checkbox(&mut app.job.via_sd, tr("job.via_sd"))
+            .on_hover_text(tr("job.via_sd_hint"));
+    }
     let gates = crate::workflow::start_gates(app);
     for gate in &gates {
         ui.label(RichText::new(format!("🔒 {gate}")).color(crate::theme::WARNING));
     }
     let out_of_bounds = warnings.contains(&mml_job::JobWarning::OutOfBounds) && anchor.is_none();
-    let can_start =
-        connected && idle && current && !out_of_bounds && blockers.is_empty() && gates.is_empty();
+    let uploading = app.job.sd_upload.is_some();
+    let can_start = connected
+        && idle
+        && current
+        && !out_of_bounds
+        && !uploading
+        && blockers.is_empty()
+        && gates.is_empty();
     resume_card(
         app,
         ui,

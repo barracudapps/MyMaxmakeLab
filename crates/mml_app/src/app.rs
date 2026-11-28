@@ -100,6 +100,11 @@ pub struct JobState {
     pub interrupted: Option<Interrupted>,
     /// Source line the next start resumes from (0-based).
     pub resume_from: Option<usize>,
+    /// Start sends the program to the machine's SD card (HiMill on
+    /// Wi-Fi) instead of streaming it line by line.
+    pub via_sd: bool,
+    /// Upload to the SD card under way: its result.
+    pub sd_upload: Option<Receiver<Result<(), String>>>,
 }
 
 pub struct Interrupted {
@@ -324,6 +329,8 @@ impl MyApp {
                 streamed: None,
                 interrupted: None,
                 resume_from: None,
+                via_sd: false,
+                sd_upload: None,
             },
             notices: Vec::new(),
             text_dialog: None,
@@ -2376,6 +2383,7 @@ impl eframe::App for MyApp {
         self.process_machine_events();
         self.refresh_live_links();
         crate::workflow::process_finished(self);
+        crate::workflow::poll_sd_upload(self);
         crate::pairing_dialog::poll(self);
         crate::camera_panel::poll(self, &ctx);
         crate::fleet::poll(self);

@@ -4,6 +4,7 @@
 mod controller;
 pub mod detect;
 pub mod discovery;
+pub mod ftp;
 pub mod homing;
 pub mod jog;
 mod messages;

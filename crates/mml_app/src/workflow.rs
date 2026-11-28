@@ -182,6 +182,10 @@ pub fn launch_job(app: &mut MyApp) {
             }
         }
     }
+    if app.job.via_sd && sd_available(app) && app.job.resume_from.is_none() {
+        launch_from_sd(app, gcode);
+        return;
+    }
     app.job.streamed = Some(std::sync::Arc::new(gcode.clone()));
     let lines: Vec<String> = gcode.lines().map(str::to_owned).collect();
     let total = lines.len();
@@ -198,6 +202,83 @@ pub fn launch_job(app: &mut MyApp) {
     app.device.anomaly = None;
     app.job.waiting_pause = None;
     app.notify(tr("job.started"), Level::Info);
+}
+
+/// Name of the program on the machine's SD card.
+pub const SD_FILE: &str = "mml.nc";
+
+/// The program can go to the SD card: the HiMill, reached over Wi-Fi
+/// (its ESP3D bridge has the FTP server MaxmakeLAB uploads to).
+pub fn sd_available(app: &MyApp) -> bool {
+    app.machine.switches_laser_mode() && app.device.use_tcp
+}
+
+/// The file for the SD card: the program without the lines only the
+/// streamer understands (spindle/laser switches, sent over Telnet
+/// first instead).
+pub fn sd_program(gcode: &str) -> Result<String, &'static str> {
+    if gcode.lines().any(|line| line.trim() == mml_job::FRAME_WAIT) {
+        // A head change needs the operator in the middle of the job.
+        return Err("sd.head_change");
+    }
+    let mut file: String = gcode
+        .lines()
+        .filter(|line| !line.trim_start().starts_with("[LASER_MODE"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    file.push('\n');
+    Ok(file)
+}
+
+/// Sends the program to the SD card in the background, after switching
+/// the HiMill to laser or spindle; [`poll_sd_upload`] then tells the
+/// machine the file is ready.
+fn launch_from_sd(app: &mut MyApp, gcode: String) {
+    let file = match sd_program(&gcode) {
+        Ok(file) => file,
+        Err(key) => {
+            app.notify(tr(key), Level::Error);
+            return;
+        }
+    };
+    if gcode.contains(mml_job::laser_mode_command(true)) {
+        app.device.line(mml_job::laser_mode_command(true));
+    } else if gcode.contains(mml_job::laser_mode_command(false)) {
+        app.device.line(mml_job::laser_mode_command(false));
+    }
+    let host = app.device.host.clone();
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let result = mml_device::ftp::upload(&host, SD_FILE, file.as_bytes())
+            .map_err(|error| error.to_string());
+        let _ = sender.send(result);
+    });
+    app.job.streamed = Some(std::sync::Arc::new(gcode));
+    app.job.sd_upload = Some(receiver);
+    app.device.alarm = None;
+    app.device.anomaly = None;
+    app.notify(tr("sd.uploading"), Level::Info);
+}
+
+/// End of an upload to the SD card: the machine is told the file is
+/// ready (`[SD_FILE_READY:name]`, as MaxmakeLAB does).
+pub fn poll_sd_upload(app: &mut MyApp) {
+    let Some(receiver) = &app.job.sd_upload else {
+        return;
+    };
+    match receiver.try_recv() {
+        Ok(Ok(())) => {
+            app.job.sd_upload = None;
+            app.device.line(format!("[SD_FILE_READY:{SD_FILE}]"));
+            app.notify(tr("sd.ready"), Level::Info);
+        }
+        Ok(Err(error)) => {
+            app.job.sd_upload = None;
+            app.notify(trf("sd.failed", &[&error]), Level::Error);
+        }
+        Err(std::sync::mpsc::TryRecvError::Empty) => {}
+        Err(std::sync::mpsc::TryRecvError::Disconnected) => app.job.sd_upload = None,
+    }
 }
 
 /// Handles the end of helper programs (frame review, probe results).
@@ -1012,5 +1093,23 @@ pub fn advanced_settings(app: &mut MyApp, ui: &mut egui::Ui) {
     });
     if ui.button(tr("tutorial.replay")).clicked() {
         app.tutorial_step = Some(0);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_sd_file_leaves_out_what_only_the_streamer_understands() {
+        let job =
+            "[LASER_MODE:1]\n[STREAM_START]\nG90 G21\nM4 S0\nG1X10F600S500\nM5\n[STREAM_END]\n";
+        let file = sd_program(job).unwrap();
+        assert!(!file.contains("LASER_MODE"));
+        // The HiMill's own stream markers stay, as in MaxmakeLAB's files.
+        assert!(file.starts_with("[STREAM_START]\n"));
+        assert!(file.ends_with("[STREAM_END]\n"));
+        let head_change = format!("G1X1\nM0\n{}\n[LASER_MODE:1]\n", mml_job::FRAME_WAIT);
+        assert_eq!(sd_program(&head_change), Err("sd.head_change"));
     }
 }

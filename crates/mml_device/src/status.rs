@@ -72,6 +72,11 @@ pub struct MachineStatus {
     pub tool: Option<i32>,
     /// Why a Carvera stopped (`H:`), see `halt_message`.
     pub halt: Option<u32>,
+    /// Program run from the SD card (`SD:` field, raw: grblHAL sends
+    /// the progress and the file, the HiMill `Pending` while a file
+    /// waits to start). Absent when no file runs.
+    #[serde(default)]
+    pub sd: Option<String>,
 }
 
 impl MachineStatus {
@@ -135,6 +140,7 @@ pub fn parse_status(line: &str, previous: &MachineStatus) -> Option<MachineStatu
         pins: String::new(),
         tool: None,
         halt: None,
+        sd: None,
         ..previous.clone()
     };
     let triple = |text: &str| -> Option<[f64; 3]> {
@@ -187,6 +193,7 @@ pub fn parse_status(line: &str, previous: &MachineStatus) -> Option<MachineStatu
                 }
             }
             "Pn" => status.pins = value.to_owned(),
+            "SD" => status.sd = Some(value.to_owned()),
             "T" => {
                 status.tool = value
                     .split(',')
@@ -242,6 +249,10 @@ mod tests {
             let status = parse_status(&format!("<{text}|MPos:0,0,0>"), &previous).unwrap();
             assert_eq!(status.state, state);
         }
+        let sd = parse_status("<Run|MPos:0,0,0|SD:42.5,/mml.nc>", &previous).unwrap();
+        assert_eq!(sd.sd.as_deref(), Some("42.5,/mml.nc"));
+        let next = parse_status("<Idle|MPos:0,0,0>", &sd).unwrap();
+        assert_eq!(next.sd, None);
         let odd = parse_status("<Weird|MPos:0,0,0>", &previous).unwrap();
         assert_eq!(odd.state, MachineState::Unknown);
         assert_eq!(odd.state_text, "Weird");
