@@ -7,6 +7,13 @@ yet: GRBL is tested against simulated controllers.
 
 ## [Unreleased]
 
+### Added
+- **Christmas gift tags**: six 66 × 34 mm tags with the greeting in the
+  project's language, "For:" and a line for the name, a star or a fir.
+- **Slot-together 3D star**: two six-pointed stars of 9 cm slotted at
+  right angles, a ring to hang it; the slots follow the plywood
+  thickness. Two complete stars per project.
+
 ### Fixed
 - Single-line engraving fonts (Hershey) write accented letters without
   their accent ("Noël" as "Noel") instead of a question mark.
