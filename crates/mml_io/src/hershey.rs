@@ -79,6 +79,46 @@ fn parse(data: &str) -> Vec<Glyph> {
 }
 
 /// Single-line outlines of `text` in mm, first baseline on Y = 0.
+/// Hershey fonts only have ASCII: accented letters are written without
+/// their accent ("Noël" as "Noel") rather than as question marks.
+fn fold_accents(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for character in text.chars() {
+        let plain = match character {
+            'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => "a",
+            'À' | 'Á' | 'Â' | 'Ã' | 'Ä' | 'Å' => "A",
+            'æ' => "ae",
+            'Æ' => "AE",
+            'ç' => "c",
+            'Ç' => "C",
+            'è' | 'é' | 'ê' | 'ë' => "e",
+            'È' | 'É' | 'Ê' | 'Ë' => "E",
+            'ì' | 'í' | 'î' | 'ï' => "i",
+            'Ì' | 'Í' | 'Î' | 'Ï' => "I",
+            'ñ' => "n",
+            'Ñ' => "N",
+            'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' => "o",
+            'Ò' | 'Ó' | 'Ô' | 'Õ' | 'Ö' | 'Ø' => "O",
+            'œ' => "oe",
+            'Œ' => "OE",
+            'ù' | 'ú' | 'û' | 'ü' => "u",
+            'Ù' | 'Ú' | 'Û' | 'Ü' => "U",
+            'ý' | 'ÿ' => "y",
+            'Ý' | 'Ÿ' => "Y",
+            'ß' => "ss",
+            '’' | '‘' => "'",
+            '“' | '”' | '«' | '»' => "\"",
+            '–' | '—' => "-",
+            other => {
+                out.push(other);
+                continue;
+            }
+        };
+        out.push_str(plain);
+    }
+    out
+}
+
 pub fn hershey_text(text: &str, family: &str, size: f64, line_spacing: f64) -> Vec<Path> {
     let Some((_, data)) = FONTS.iter().find(|(name, _)| *name == family) else {
         return Vec::new();
@@ -89,6 +129,7 @@ pub fn hershey_text(text: &str, family: &str, size: f64, line_spacing: f64) -> V
     for (row, line) in text.lines().enumerate() {
         let baseline = -(row as f64) * size * line_spacing;
         let mut cursor = 0.0;
+        let line = fold_accents(line);
         for character in line.chars() {
             let index = (character as u32).wrapping_sub(32) as usize;
             let Some(glyph) = glyphs
@@ -119,6 +160,18 @@ pub fn hershey_text(text: &str, family: &str, size: f64, line_spacing: f64) -> V
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn accents_are_dropped_not_replaced_by_question_marks() {
+        assert_eq!(
+            fold_accents("Joyeux Noël, Ça brûle ! Straße"),
+            "Joyeux Noel, Ca brule ! Strasse"
+        );
+        let family = &hershey_families()[0];
+        let accented = hershey_text("Noël", family, 10.0, 1.2);
+        let plain = hershey_text("Noel", family, 10.0, 1.2);
+        assert_eq!(accented, plain);
+    }
 
     #[test]
     fn every_font_has_the_printable_ascii_range() {

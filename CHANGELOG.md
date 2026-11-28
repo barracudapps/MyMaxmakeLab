@@ -7,6 +7,10 @@ yet: GRBL is tested against simulated controllers.
 
 ## [Unreleased]
 
+### Fixed
+- Single-line engraving fonts (Hershey) write accented letters without
+  their accent ("Noël" as "Noel") instead of a question mark.
+
 ## [0.1.30] - 2026-11-28
 
 ### Added
