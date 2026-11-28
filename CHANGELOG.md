@@ -7,6 +7,8 @@ yet: GRBL is tested against simulated controllers.
 
 ## [Unreleased]
 
+## [0.1.31] - 2026-11-28
+
 ### Added
 - **Christmas gift tags**: six 66 × 34 mm tags with the greeting in the
   project's language, "For:" and a line for the name, a star or a fir.
@@ -435,7 +437,8 @@ yet: GRBL is tested against simulated controllers.
 First release: design, preparation and machine control for GRBL lasers
 and milling machines.
 
-[Unreleased]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.30...HEAD
+[Unreleased]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.31...HEAD
+[0.1.31]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.30...v0.1.31
 [0.1.30]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.29...v0.1.30
 [0.1.29]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.28...v0.1.29
 [0.1.28]: https://github.com/barracudapps/MyMaxmakeLab/compare/v0.1.27...v0.1.28
